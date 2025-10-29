@@ -12,8 +12,6 @@ RESET="\033[0m"
 # Gobal variable
 DEBUG=0
 DM_VAL="$1"
-COUNT=0
-
 
 # Function
 function get_dm_value(){
@@ -28,23 +26,41 @@ function get_dm_value(){
         [ $DEBUG == 1 ] && echo -e "val:"
         [ $DEBUG == 1 ] && echo -e "${RED}$val${RESET}"
 
-        DM_VAL=${val}
+        dm_val=${val}
 }
 
+function show_list(){
 
+	local dm_val=$1
+	local prefix=$2
 
+	while true; do
+
+        	echo -e "$prefix$dm_val"
+	        get_dm_value $dm_val
+
+        	# check if DM_VAL empty
+	        [ -z $dm_val ] && break
+
+		# check if dm_val with multiple members
+		prefix=${prefix}"\t"
+		if [ "${dm_val#*,}" != "$dm_val" ]; then
+  			#echo "multiple"
+			for v in ${dm_val//,/ }
+			do
+				show_list $v $prefix
+			done	
+			break
+		else
+			#echo "single"
+			continue
+		fi
+	done
+}
 
 # Main
 
+# todo: help message
+
 [ -z "$DM_VAL" ] && DM_VAL="Logical.Interface.1"
-COUNT=0
-while true; do
-        echo -e "($COUNT) $DM_VAL"
-        get_dm_value $DM_VAL
-
-        # while condition
-        [ -z $DM_VAL ] && break
-
-        #
-        COUNT=$((COUNT+1))
-done
+show_list $DM_VAL
