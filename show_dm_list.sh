@@ -15,9 +15,13 @@ DM_VAL="$1"
 
 # Function
 function get_dm_value(){
+
         [ $DEBUG == 1 ] && echo -e "dm_param: ${GREEN} ${@}.LowerLayers? ${RESET}"
 
-        local ret=$( ubus-cli -a "$@"".LowerLayers?" )
+	# parse member "LowerLayers"
+	local ret=""
+
+        ret=$( ubus-cli -a "$@"".LowerLayers?" )
         [ $DEBUG == 1 ] && echo -e "ret:"
         [ $DEBUG == 1 ] && echo -e "${RED}$ret${RESET}"
 
@@ -25,7 +29,7 @@ function get_dm_value(){
         val=$( echo $ret | awk -F"=" '{ target=$2; gsub(/"/, "", target); print target }' )
         [ $DEBUG == 1 ] && echo -e "val:"
         [ $DEBUG == 1 ] && echo -e "${RED}$val${RESET}"
-
+	
         dm_val=${val}
 }
 
@@ -33,26 +37,31 @@ function show_list(){
 
 	local dm_val=$1
 	local prefix=$2
+	local is_first=1
 
 	while true; do
 
-        	echo -e "$prefix$dm_val"
+		[ $is_first == 1 ] && \
+			echo -e "$prefix$dm_val" && \
+			is_first=0
+
 	        get_dm_value $dm_val
 
         	# check if DM_VAL empty
 	        [ -z $dm_val ] && break
 
 		# check if dm_val with multiple members
-		prefix=${prefix}"\t"
+		prefix=${prefix}"  "
 		if [ "${dm_val#*,}" != "$dm_val" ]; then
   			#echo "multiple"
 			for v in ${dm_val//,/ }
 			do
-				show_list $v $prefix
+				show_list "$v" "$prefix"
 			done	
 			break
 		else
 			#echo "single"
+        		echo -e "$prefix$dm_val"
 			continue
 		fi
 	done
