@@ -40,11 +40,13 @@ function show_list(){
 	local is_first=1
 
 	while true; do
-
+		
+		# show root member
 		[ $is_first == 1 ] && \
-			echo -e "$prefix$dm_val" && \
+			echo -e "${GREEN}$prefix$dm_val${RESET}" && \
 			is_first=0
 
+		# get value of member "LowerLayers" in dm object path
 	        get_dm_value $dm_val
 
         	# check if DM_VAL empty
@@ -52,6 +54,7 @@ function show_list(){
 
 		# check if dm_val with multiple members
 		prefix=${prefix}"  "
+		
 		if [ "${dm_val#*,}" != "$dm_val" ]; then
   			#echo "multiple"
 			for v in ${dm_val//,/ }
